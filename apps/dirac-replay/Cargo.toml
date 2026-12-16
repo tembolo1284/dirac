@@ -1,0 +1,13 @@
+[package]
+name = "dirac-replay"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+dirac-core.workspace = true
+dirac-strategy.workspace = true
+
+[lints]
+workspace = true

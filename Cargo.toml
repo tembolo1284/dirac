@@ -1,0 +1,31 @@
+[workspace]
+members = [
+    "crates/dirac-core",
+    "crates/dirac-strategy",
+    "crates/dirac-rv",
+    "crates/dirac-intent",
+    "apps/dirac-replay",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+[workspace.dependencies]
+dirac-core = { path = "crates/dirac-core" }
+dirac-strategy = { path = "crates/dirac-strategy" }
+dirac-rv = { path = "crates/dirac-rv" }
+dirac-intent = { path = "crates/dirac-intent" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

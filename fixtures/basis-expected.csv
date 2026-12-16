@@ -1,0 +1,15 @@
+event_ns,status,spot_lots,futures_contracts,gross_quote_atoms,cost_quote_atoms,net_quote_atoms
+1000000000000,Waiting,,,,,
+1000000000000,Candidate,10,1,2000,1000,1000
+1000100000000,BelowThreshold,10,1,1000,1000,0
+1000200000000,Candidate,10,1,3000,1000,2000
+1000300000000,Rejected:UnsynchronizedBook,,,,,
+1000400000000,Candidate,10,1,3000,1000,2000
+1002000000000,Rejected:StaleQuote,,,,,
+1002000000000,Candidate,10,1,3000,1000,2000
+1002100000000,BelowThreshold,10,1,-1000,1000,-2000
+1002200000000,Candidate,10,1,2000,1000,1000
+1002300000000,Rejected:InsufficientLiquidity,,,,,
+1002400000000,Candidate,10,1,2000,1000,1000
+1003000000000,Rejected:ExcessiveQuoteSkew,,,,,
+1003000000000,Candidate,10,1,2000,1000,1000
