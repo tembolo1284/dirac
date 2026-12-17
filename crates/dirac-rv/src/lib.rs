@@ -1,6 +1,7 @@
 //! Relative-value analysis and multi-leg trade proposals.
 
 pub mod basis;
+pub mod carry;
 pub mod instrument;
 pub mod market;
 pub mod replay;
