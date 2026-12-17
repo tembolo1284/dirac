@@ -1,129 +1,68 @@
 # Dirac roadmap
 
-Source delivery and successful verification are separate milestones.
-Run the local checks before treating any delivered source as validated.
-
-## 1. Deterministic baseline
+## Milestone 1: Offline research-to-proposal pipeline
 
 Source delivered:
 
-- Validated single-instrument quotes.
-- Momentum baseline.
-- Rust CSV replay.
-- Python reference.
-- Shared input and expected decisions.
-
-Verification:
-
-- Rust tests and linting.
-- Python tests.
-- Matching Rust and Python decisions.
-
-## 2. Dated-futures basis analysis
-
-Source delivered:
-
-- Explicit instrument units.
-- Compatible spot and linear dated-futures products.
+- Integer quote validation.
+- Deterministic replay.
+- Spot versus linear dated-futures basis.
 - Exact underlying hedge matching.
-- Market identity, age, synchronization, and skew checks.
-- Best-price displayed quantity checks.
-- Conservative accounting-unit rounding.
-- Explicit estimated carry costs.
-- Two-leg candidates.
+- Market health and freshness checks.
+- Explicit fee and carry calculations.
+- Independent Python references.
+- Shared basis and carry fixtures.
+- Identified proposals and validity windows.
+- Bound financing assumptions and reproducible economics.
+- Bounded in-memory review registry.
+- Combined local verification.
+- GitHub CI workflow.
 
-Verification:
+Completion requires:
 
-- Basis behavioral tests.
-- Worked example arithmetic.
+- Passing `bash scripts/check.sh`.
+- Review of the worked economic examples.
+- A successful CI run after pushing the source.
 
-## 3. Independent basis reference and replay
+## Milestone 2: Verified product and risk integration
 
-Source delivered:
+Prerequisite: inspect current Dirac, Pauli, and riskrt source.
 
-- Exact Python basis reference.
-- Interleaved spot and futures event replay.
-- Shared fourteen-event fixture.
-- Expected economic and rejection outcomes.
-- Cross-language verification script.
+Objectives:
 
-Verification:
+- Map actual product and account metadata.
+- Preserve all accounting scales and contract conventions.
+- Define a versioned full-proposal exchange format.
+- Preserve cost assumptions through review and audit.
+- Use actual riskrt request and approval types.
+- Reconcile positions and working orders.
+- Suppress economically duplicate proposals.
+- Run offline adapter and shadow-analysis scenarios.
 
-- Rust tests including example targets.
-- Python reference tests.
-- All fourteen expected outcomes match both implementations.
+## Milestone 3: Durable execution simulation
 
-## 4. Identified proposals and offline review
-
-Source delivered by the current batch:
-
-- Proposal and strategy identifiers.
-- Explicit account routing scope.
-- Creation and validity windows.
-- Recorded instrument, market, configuration, and cost inputs.
-- Candidate integrity checks.
-- Revalidation before local review.
-- Bounded in-memory duplicate protection.
-- Exclusive local review reservation.
-- Retained closed identifiers.
-- Offline demonstration and behavioral tests.
-
-Verification:
-
-- Proposal integrity and tamper tests.
-- Account, expiry, age, and stale-market checks.
-- Duplicate and conflicting-identifier checks.
-- Registry capacity and transition checks.
-
-This milestone does not issue risk approvals or submit orders.
-
-## 5. Product and integration contract inspection
-
-Next integration work:
-
-- Inspect current Pauli and riskrt source interfaces.
-- Verify product metadata and account-routing types.
-- Define a versioned proposal exchange format.
-- Map instrument identifiers and accounting units explicitly.
-- Establish durable proposal identity and audit requirements.
-- Define approval scope, expiry, and revocation behavior.
-- Define position and working-order inputs.
-
-Do not infer external APIs from crate names or earlier examples.
-
-## 6. Portfolio-aware execution planning
-
-- Reconcile actual positions and working orders.
-- Convert desired spreads into incremental order proposals.
-- Prevent economic duplicates across different proposal identifiers.
-- Refresh executable prices and cost assumptions.
-- Model collateral and margin requirements.
-- Limit temporary unhedged exposure.
-- Require authentic independent risk approval.
-
-## 7. Durable execution simulation
-
-- Persistent intent and submission journal.
-- Restart recovery.
-- Coordinated multi-leg execution state.
+- Persistent proposal and submission identity.
+- Review and execution restart recovery.
+- Authentic approval validation.
+- Multi-leg execution state.
 - Partial-fill and reject handling.
 - Cancellation and hedge completion.
-- Reconciliation with destination order state.
-- Accounting and P&L attribution.
-- Failure scenarios orchestrated by Faraday.
+- Margin and collateral stress.
+- Accounting reconciliation.
+- Faraday failure scenarios.
 
-## 8. Recorded-market shadow analysis
+## Milestone 4: Recorded-market research
 
-- Observe compatible products without submitting orders.
-- Record executable-side basis and quantities.
-- Apply account-specific cost estimates.
-- Track subsequent basis behavior.
-- Estimate realized spread outcomes and required capital.
-- Evaluate multiple market and funding conditions.
+- Real compatible spot and futures observations.
+- Account-specific fees and financing assumptions.
+- Realistic execution and settlement models.
+- Capital and margin requirements.
+- Walk-forward evaluation.
+- P&L attribution separating basis, funding, fees, and hedge residuals.
 
-## 9. Additional relative-value strategies
+## Milestone 5: Additional relative-value strategies
 
-Research order:
+Research candidates:
 
 1. Dated futures calendar spreads.
 2. Spot-perpetual funding carry.
@@ -132,18 +71,16 @@ Research order:
 5. Options-forward parity.
 6. Volatility surface relative value.
 
-Perpetual contracts require explicit funding cash-flow models.
-Options require settlement-aware valuation and Greek exposure models.
+Add strategies only after their product economics and execution
+requirements are represented explicitly.
 
-## 10. Adaptive allocation
-
-After establishing economic and execution baselines:
+## Milestone 6: Adaptive allocation
 
 - Funding persistence estimation.
 - Liquidity and funding regime detection.
-- Capital allocation across eligible spreads.
-- Comparison with transparent fixed rules.
-- Spectral features and learned models evaluated out of sample.
+- Capital allocation across eligible opportunities.
+- Transparent baseline comparisons.
+- Out-of-sample evaluation of spectral and learned features.
 
-Evaluate improvements after execution costs, financing, margin,
-collateral requirements, and operational failures.
+Complexity must improve results after costs, capital requirements, and
+operational constraints.

@@ -2,6 +2,7 @@
 //!
 //! This crate does not issue risk approvals or submit orders.
 
+pub mod costed;
 pub mod proposal;
 pub mod registry;
 pub mod validation;
@@ -31,28 +32,27 @@ pub enum IntentError {
 impl fmt::Display for IntentError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Basis(error) => write!(f, "basis validation failed: {error}"),
-            other => {
-                let message = match other {
-                    Self::InvalidContext => "invalid proposal context",
-                    Self::NotCandidate => "basis analysis does not meet the candidate threshold",
-                    Self::InconsistentProposal => {
-                        "proposal differs from its recorded analysis inputs"
-                    }
-                    Self::WrongAccount => "proposal account scope does not match",
-                    Self::FutureCreationTime => "proposal creation time exceeds review time",
-                    Self::Expired => "proposal validity window has ended",
-                    Self::TooOld => "proposal exceeds the permitted review age",
-                    Self::InvalidCapacity => "registry capacity must be positive",
-                    Self::CapacityReached => "review registry is full",
-                    Self::IdentifierConflict => "proposal identifier already has different content",
-                    Self::UnknownProposal => "proposal is not registered",
-                    Self::InvalidTransition => "invalid review registry state transition",
-                    Self::Basis(_) => unreachable!(),
-                };
-
-                f.write_str(message)
+            Self::Basis(error) => {
+                write!(f, "basis validation failed: {error}")
             }
+            Self::InvalidContext => f.write_str("invalid proposal context"),
+            Self::NotCandidate => {
+                f.write_str("basis analysis does not meet the candidate threshold")
+            }
+            Self::InconsistentProposal => {
+                f.write_str("proposal differs from its recorded analysis inputs")
+            }
+            Self::WrongAccount => f.write_str("proposal account scope does not match"),
+            Self::FutureCreationTime => f.write_str("proposal creation time exceeds review time"),
+            Self::Expired => f.write_str("proposal validity window has ended"),
+            Self::TooOld => f.write_str("proposal exceeds the permitted review age"),
+            Self::InvalidCapacity => f.write_str("registry capacity must be positive"),
+            Self::CapacityReached => f.write_str("review registry is full"),
+            Self::IdentifierConflict => {
+                f.write_str("proposal identifier already has different content")
+            }
+            Self::UnknownProposal => f.write_str("proposal is not registered"),
+            Self::InvalidTransition => f.write_str("invalid review registry state transition"),
         }
     }
 }
