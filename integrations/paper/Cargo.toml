@@ -1,0 +1,22 @@
+[package]
+name = "dirac-paper-proposal"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+description = "Deterministic recorded-input proposals for the paper integration"
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+dirac-core = { path = "../../crates/dirac-core" }
+dirac-rv = { path = "../../crates/dirac-rv" }
+dirac-intent = { path = "../../crates/dirac-intent" }
+sha2 = "0.10"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "warn"
