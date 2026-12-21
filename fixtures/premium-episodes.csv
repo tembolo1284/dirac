@@ -1,0 +1,10 @@
+available_at_ms,symbol,phase,spot_close,perpetual_close,premium_bps,prior_mean_bps,prior_std_bps,zscore,status
+1704067200000,BTCUSDT,research,100,100,0,,,,observe
+1704070800000,BTCUSDT,research,100,100.1,10,0,3.333333,3,watch
+1704074400000,BTCUSDT,research,100,100.08,8,0,3.2,2.5,watch
+1704078000000,BTCUSDT,research,100,100.02,2,2,1,0,observe
+1704081600000,BTCUSDT,research,100,99.95,-5,0,1.666667,-3,watch
+1704085200000,BTCUSDT,research,100,99.96,-4,0,1.904762,-2.1,watch
+1704088800000,BTCUSDT,research,100,100.07,7,0,2.333333,3,watch
+1704092400000,BTCUSDT,research,100,100.06,6,0,2,3,watch
+1704099600000,BTCUSDT,test,100,100.1,10,0,2.5,4,watch
