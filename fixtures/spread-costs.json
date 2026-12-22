@@ -1,0 +1,11 @@
+{
+  "name": "illustrative-spot-perpetual-v1",
+  "spot_fee_bps": "10",
+  "perpetual_fee_bps": "5",
+  "slippage_bps": "2",
+  "financed_spot_bps": "10000",
+  "annual_financing_bps": "500",
+  "annual_spot_cash_hurdle_bps": "400",
+  "collateral_bps": "2000",
+  "annual_collateral_hurdle_bps": "400"
+}
