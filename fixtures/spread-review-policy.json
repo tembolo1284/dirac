@@ -1,0 +1,5 @@
+{
+  "min_closed_per_phase": 5,
+  "max_censored_fraction": "0.1",
+  "min_closed_net_bps": "2"
+}

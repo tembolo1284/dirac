@@ -1,0 +1,4 @@
+symbol,funding_time_ms,interval_hours,funding_rate,payment_mark
+BTCUSDT,1704069000000,3,0,100
+BTCUSDT,1704079800000,3,0.001,100
+BTCUSDT,1704087000000,2,0,100
