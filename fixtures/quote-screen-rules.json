@@ -1,0 +1,10 @@
+{
+  "requested_base_atoms": 1005000,
+  "max_age_ms": 250,
+  "max_skew_ms": 100,
+  "horizon_ms": 86400000,
+  "exit_spot_atoms": 4500000,
+  "exit_perpetual_atoms": 4500000,
+  "assumed_funding_quote_atoms": 0,
+  "min_surplus_bps": "2"
+}

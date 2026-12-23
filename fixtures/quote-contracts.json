@@ -1,0 +1,28 @@
+{
+  "spot": {
+    "id": "synthetic:BTCUSDT:spot",
+    "kind": "spot",
+    "base": "BTC",
+    "quote": "USDT",
+    "base_atoms_per_unit": 100000000,
+    "quote_atoms_per_unit": 100,
+    "base_atoms_per_lot": 1000,
+    "price_tick_atoms": 1,
+    "min_lots": 1,
+    "max_lots": 1000000,
+    "min_notional_atoms": 100
+  },
+  "perpetual": {
+    "id": "synthetic:BTCUSDT:perpetual",
+    "kind": "linear_perpetual",
+    "base": "BTC",
+    "quote": "USDT",
+    "base_atoms_per_unit": 100000000,
+    "quote_atoms_per_unit": 100,
+    "base_atoms_per_lot": 10000,
+    "price_tick_atoms": 10,
+    "min_lots": 1,
+    "max_lots": 1000000,
+    "min_notional_atoms": 100
+  }
+}
