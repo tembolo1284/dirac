@@ -5,6 +5,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod day;
+pub mod freshness;
 pub mod handoff;
 pub mod model;
 pub mod replay;
