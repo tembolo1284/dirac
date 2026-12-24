@@ -1,86 +1,44 @@
 # Dirac roadmap
 
-## Milestone 1: Offline research-to-proposal pipeline
+Follow the [Faraday integration design](../../faraday/docs/integration_design.md)
+for cross-project priorities. Revision 0.5 keeps one gate active at a time.
 
-Source delivered:
+## Gate 1 — Direct paper intake
 
-- Integer quote validation.
-- Deterministic replay.
-- Spot versus linear dated-futures basis.
-- Exact underlying hedge matching.
-- Market health and freshness checks.
-- Explicit fee and carry calculations.
-- Independent Python references.
-- Shared basis and carry fixtures.
-- Identified proposals and validity windows.
-- Bound financing assumptions and reproducible economics.
-- Bounded in-memory review registry.
-- Combined local verification.
-- GitHub CI workflow.
+Dirac publishes two deterministic BTC-USD DAY proposals. riskrt reads the
+unchanged v2 bytes with Dirac's decoder and checks scope and replay time.
+Intake creates no reservation. The v1 record supplies provenance only.
 
-Completion requires:
+Use the [Gate 1 checklist](gate1.md) to verify the files in a committed
+checkout and record the riskrt result. The local Planck intake example
+remains a regression test. Its demo identifiers stay out of the paper run.
 
-- Passing `bash scripts/check.sh`.
-- Review of the worked economic examples.
-- A successful CI run after pushing the source.
+## Gates 2 and 3 — Paper execution and recovery
 
-## Milestone 2: Verified product and risk integration
+Keep the two exports, their digests and the paper API stable. Faraday owns
+the pinned run. The coordinator stays in riskrt. Pauli owns durable order
+identity, transport and recovery.
 
-Prerequisite: inspect current Dirac, Pauli, and riskrt source.
+- Gate 2 checks both buyer balances, client restart and duplicate delivery.
+  Sequence 7 receives a separate review and never reaches the venue.
+- Gate 3 checks venue restart while 6,000 lots remain open. A change of
+  epoch blocks recovery unless the agreed continuity checks pass.
 
-Objectives:
+## Later integration
 
-- Map actual product and account metadata.
-- Preserve all accounting scales and contract conventions.
-- Define a versioned full-proposal exchange format.
-- Preserve cost assumptions through review and audit.
-- Use actual riskrt request and approval types.
-- Reconcile positions and working orders.
-- Suppress economically duplicate proposals.
-- Run offline adapter and shadow-analysis scenarios.
+Gate 4 covers market data recovery, logging and distributed runs. Gate 5
+covers the remote desk. Live trading requires separate authorization.
 
-## Milestone 3: Durable execution simulation
+## Relative-value research
 
-- Persistent proposal and submission identity.
-- Review and execution restart recovery.
-- Authentic approval validation.
-- Multi-leg execution state.
-- Partial-fill and reject handling.
-- Cancellation and hedge completion.
-- Margin and collateral stress.
-- Accounting reconciliation.
-- Faraday failure scenarios.
+Keep research independent of the paper contract, order registry and ledger.
+Retain the [offline baseline](milestone-1.md) and run `bash scripts/check.sh`
+for changes to the core workspace.
 
-## Milestone 4: Recorded-market research
-
-- Real compatible spot and futures observations.
-- Account-specific fees and financing assumptions.
-- Realistic execution and settlement models.
-- Capital and margin requirements.
-- Walk-forward evaluation.
-- P&L attribution separating basis, funding, fees, and hedge residuals.
-
-## Milestone 5: Additional relative-value strategies
-
-Research candidates:
-
-1. Dated futures calendar spreads.
-2. Spot-perpetual funding carry.
-3. Perpetual versus dated-futures carry.
-4. Cross-asset carry with explicit hedge assumptions.
-5. Options-forward parity.
-6. Volatility surface relative value.
-
-Add strategies only after their product economics and execution
-requirements are represented explicitly.
-
-## Milestone 6: Adaptive allocation
-
-- Funding persistence estimation.
-- Liquidity and funding regime detection.
-- Capital allocation across eligible opportunities.
-- Transparent baseline comparisons.
-- Out-of-sample evaluation of spectral and learned features.
-
-Complexity must improve results after costs, capital requirements, and
-operational constraints.
+1. Validate quote quality and synchronized spot and derivative history.
+2. Attribute spread returns to basis, funding, financing, fees, slippage
+   and collateral. Keep missing marks and censored positions explicit.
+3. Evaluate dated carry, calendar spreads and options parity with realistic
+   margin, hedge and settlement assumptions.
+4. Compare adaptive allocation with simple baselines out of sample after
+   costs and capital requirements.
