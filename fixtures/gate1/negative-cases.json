@@ -1,0 +1,18 @@
+{
+  "expired": {
+    "file": "expired.json",
+    "replay_now_ns": 1704067206001000000
+  },
+  "stale": {
+    "file": "day-sequence-2.json",
+    "replay_now_ns": 1704067202000000001
+  },
+  "altered": {
+    "file": "altered.json",
+    "replay_now_ns": 1704067201001000000
+  },
+  "legacy": {
+    "file": "legacy-v1.json",
+    "replay_now_ns": 1704067201001000000
+  }
+}
