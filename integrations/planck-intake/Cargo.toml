@@ -1,0 +1,25 @@
+[package]
+name = "dirac-planck-intake"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+description = "Exact paper-only Dirac DAY intake using Pauli core types"
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+dirac-paper-proposal = { path = "../paper" }
+pauli-core = { path = "../../../pauli/crates/pauli-core" }
+sha2 = "0.10"
+serde_json = "1"
+
+[dev-dependencies]
+dirac-rv = { path = "../../crates/dirac-rv" }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "warn"
