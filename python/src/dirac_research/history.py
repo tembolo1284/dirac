@@ -178,7 +178,19 @@ class Candle:
         ]
 
 
-def archive_candles(path: Path, entry: dict):
+# Observed spot close times in milliseconds, ordered BTC, ETH, SOL.
+# Only these exact rows can be excluded. Their prices never enter a CSV.
+_OFF_GRID = {
+    1613012400000: (1613014854773, 1613014855829, 1613014857968),
+    1619323200000: (1619323258146, 1619323259271, 1619323261539),
+    1628816400000: (1628819999000, 1628819999000, 1628819999000),
+    1640318400000: (1640321994362, 1640321996158, 1640322000475),
+    1679659200000: (1679661581646, 1679661583061, 1679661586948),
+}
+
+
+def archive_candles(path: Path, entry: dict, *, quarantine=None):
+    rejected = []
     start, end = month_bounds(entry["month"])
     interval = entry["interval"]
 
@@ -248,25 +260,31 @@ def archive_candles(path: Path, entry: dict):
 
                 candle.validate(interval)
 
-                if (
-                    not start <= opened < end
-                    or closed != candle.available_at_ms - 1
-                ):
-                    raise ValueError(
-                        "candle outside month or incorrect close time"
-                    )
-
+                if not start <= opened < end:
+                    raise ValueError(f"{path.name} row {line}: outside month {opened}")
                 if previous is not None and opened <= previous:
-                    raise ValueError(
-                        "duplicate or unordered archive candle"
-                    )
-
+                    raise ValueError("duplicate or unordered archive candle")
                 previous = opened
+                expected = candle.available_at_ms - 1
+                if closed != expected:
+                    known = _OFF_GRID.get(opened)
+                    if (interval != "1h" or entry["market"] != "spot" or not known
+                            or known[("BTCUSDT", "ETHUSDT", "SOLUSDT").index(candle.symbol)] != closed
+                            or (quarantine is None and "quarantined" not in entry)):
+                        raise ValueError(f"{path.name} row {line}: open={opened}, "
+                                         f"close={closed}, expected={expected}")
+                    rejected.append(dict(line=line, open_ms=opened, close_ms=closed,
+                                         expected_ms=expected))
+                    continue
                 count += 1
                 yield candle
 
     if count == 0:
         raise ValueError("empty archive")
+    if quarantine is not None:
+        quarantine.extend(rejected)
+    elif rejected != entry.get("quarantined", []):
+        raise ValueError("quarantine differs from archive")
 
 
 def read_candles(path: Path, market: str, interval: str):
