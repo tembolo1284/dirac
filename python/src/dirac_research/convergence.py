@@ -21,6 +21,11 @@ HOUR = INTERVAL_MS["1h"]
 
 def scan(values, first_ms, lookback=24, threshold=D(2), horizon=24, phase="research"):
     """Use consecutive hourly closes. first_ms is the first availability time."""
+    return _scan(values, first_ms, lookback, threshold, horizon, phase,
+                 lambda i: stats(values[i - lookback:i]))
+
+
+def _scan(values, first_ms, lookback, threshold, horizon, phase, prior_at):
     threshold = D(threshold)
     if (type(lookback) is not int or not 3 <= lookback < len(values)
             or type(horizon) is not int or horizon < 1
@@ -33,7 +38,7 @@ def scan(values, first_ms, lookback=24, threshold=D(2), horizon=24, phase="resea
     for i in range(lookback, len(values)):
         x = values[i]
         t = first_ms + i * HOUR
-        prior = stats(values[i - lookback:i])
+        prior = prior_at(i)
         mu, sd = prior["mean_bps"], prior["std_bps"]
         half = prior["half_life_steps"]
         if half is not None:
