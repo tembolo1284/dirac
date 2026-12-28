@@ -1,0 +1,13 @@
+{
+  "schema": "dirac.experiment.v1",
+  "method": "synthetic-basis",
+  "legs": ["BTCUSDT:spot", "BTCUSDT:perpetual"],
+  "dataset_sha256": "2e872263e12593bf0c92feeb8cad3a84609a638af7515696ed3356631249a6d8",
+  "start": "2024-01-01",
+  "split": "2024-01-16",
+  "end_exclusive": "2024-02-01",
+  "lookback_hours": 24,
+  "entry": {"lag_hours": 1, "z": 2},
+  "exit": {"hold_hours": 24},
+  "costs_bps": {"fee_per_fill": 1, "finance_annual": 500, "borrow_annual": 800}
+}

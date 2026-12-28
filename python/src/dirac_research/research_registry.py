@@ -10,6 +10,8 @@ from datetime import date, datetime, timezone
 from hashlib import sha256
 from pathlib import Path
 
+from . import fingerprints as fp
+
 DEFAULT = Path.home() / "dirac-data/research/registry.sqlite3"
 CLOSED = ("REJECTED", "DORMANT", "RETIRED", "INVALIDATED")
 STATES = CLOSED + ("PROPOSED", "RESEARCHING", "INCONCLUSIVE", "PROMISING", "PAPER_APPROVED")
@@ -64,7 +66,7 @@ def parameters(raw):
         require(len(dict(items)) == len(items), "Duplicate JSON key")
         return dict(items)
 
-    obj = json.loads(raw, object_pairs_hook=unique)
+    obj = json.loads(raw, object_pairs_hook=unique, parse_float=fp.number)
     require(isinstance(obj, dict), "Parameters must be a JSON object")
     return json.dumps(obj, allow_nan=False, sort_keys=True, separators=(",", ":"))
 
@@ -107,10 +109,27 @@ def publish(path, source=None):
     return {"path": str(path), **counts}
 
 
+def inputs(s):
+    s.add_argument("--strategy", required=True)
+    s.add_argument("--revision", required=True)
+    source = s.add_mutually_exclusive_group(required=True)
+    source.add_argument("--params")
+    source.add_argument("--spec", type=Path)
+
+
+def candidate(a):
+    if a.spec is None:
+        return parameters(a.params)
+    raw = parameters(a.spec.read_text(encoding="utf-8"))
+    require(json.loads(raw).get("schema") == fp.SCHEMA, f"Expected {fp.SCHEMA}")
+    return raw
+
+
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--db", type=Path, default=DEFAULT)
     sub = p.add_subparsers(dest="cmd", required=True)
+    inputs(sub.add_parser("preflight"))
     sub.add_parser("init")
     sub.add_parser("strategies")
     sub.add_parser("verify")
@@ -124,10 +143,8 @@ def parser():
         if name == "extract":
             s.add_argument("target", type=Path)
         if name == "record":
-            s.add_argument("--strategy", required=True)
+            inputs(s)
             s.add_argument("--parent")
-            s.add_argument("--revision", required=True)
-            s.add_argument("--params", required=True)
             s.add_argument("--evidence", type=Path, required=True)
         if name in ("record", "decide"):
             s.add_argument("state", choices=STATES)
@@ -155,21 +172,25 @@ def write(db, a):
         return {"strategy": a.strategy}
     require(re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", a.reason), "Use an uppercase reason code")
     require(a.note.strip() and (a.condition is None or a.condition.strip()), "Empty note or condition")
+    match = {}
     if a.cmd == "record":
-        require(re.fullmatch(r"[0-9a-f]{40}([0-9a-f]{24})?", a.revision), "Need full Git ID")
+        raw = candidate(a)
+        match = fp.guard(db, a, raw)
         require(a.evidence.is_file(), "Expected an evidence file")
         with a.evidence.open("rb") as src:
             data = src.read(LIMIT + 1)
         require(0 < len(data) <= LIMIT, "Expected nonempty evidence up to 16 MiB")
         db.execute("INSERT INTO experiment VALUES(?,?,?,?,?,?,?,?)",
-                   (a.id, a.strategy, a.parent, a.revision, parameters(a.params),
+                   (a.id, a.strategy, a.parent, a.revision, raw,
                     a.evidence.name, sha256(data).hexdigest(), data))
     cur = db.execute("INSERT INTO decision VALUES(NULL,?,?,?,?,?,?,?)",
                      (a.id, now(), a.state, a.reason, a.note, a.review, a.condition))
-    return {"id": a.id, "state": a.state, "seq": cur.lastrowid}
+    return {**match, "id": a.id, "state": a.state, "seq": cur.lastrowid}
 
 
 def read(db, a):
+    if a.cmd == "preflight":
+        return fp.compare(db, a.strategy, a.revision, candidate(a))
     if a.cmd == "strategies":
         return [dict(r) for r in db.execute("SELECT * FROM strategy ORDER BY name")]
     if a.cmd == "list":
@@ -194,7 +215,8 @@ def read(db, a):
         return {"file": str(a.target), "sha256": r["digest"]}
     log = db.execute("SELECT * FROM decision WHERE trial=? ORDER BY seq", (a.id,))
     children = db.execute("SELECT id FROM experiment WHERE parent=? ORDER BY id", (a.id,))
-    return {**dict(r), "params": json.loads(r["params"]), "children": [x[0] for x in children],
+    keys = fp.identity(r["strategy"], r["revision"], r["params"])
+    return {**dict(r), **keys, "params": json.loads(r["params"]), "children": [x[0] for x in children],
             "history": [dict(x) for x in log]}
 
 
