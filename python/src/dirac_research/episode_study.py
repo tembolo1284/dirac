@@ -9,7 +9,7 @@ from decimal import Decimal, localcontext
 from pathlib import Path
 
 from .funding import decimal_value, read_funding
-from .history import INTERVAL_MS, SYMBOLS, sha256
+from .history import INTERVAL_MS, RESEARCH_SYMBOLS, sha256
 
 
 OUTPUT_HEADER = [
@@ -95,7 +95,7 @@ def observations(path: Path, step: int):
             if (
                 point.time_ms < 0
                 or point.time_ms % step
-                or point.symbol not in SYMBOLS
+                or point.symbol not in RESEARCH_SYMBOLS
                 or point.phase not in (
                     "research",
                     "train",

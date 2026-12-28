@@ -10,7 +10,7 @@ from zipfile import BadZipFile
 
 from .funding import read_funding
 from .funding_audit import audit as audit_funding
-from .history import SYMBOLS, read_candles, sha256
+from .history import RESEARCH_SYMBOLS, read_candles, sha256
 from .history_audit import audit as audit_prices
 from .review_sweep import write_new
 
@@ -90,7 +90,7 @@ def funding(spec, symbol, start, end):
 
 
 def compare(prices, funds, start, end):
-    if not prices or set(prices) - set(SYMBOLS) or set(funds) - set(prices):
+    if not prices or set(prices) - set(RESEARCH_SYMBOLS) or set(funds) - set(prices):
         raise ValueError("invalid symbol selection")
     assets, series, spreads = {}, {}, {}
     with localcontext() as ctx:

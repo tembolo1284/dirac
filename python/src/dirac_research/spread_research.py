@@ -8,7 +8,7 @@ from decimal import Decimal, localcontext
 from pathlib import Path
 
 from .funding import decimal_value, read_funding
-from .history import INTERVAL_MS, SYMBOLS, sha256
+from .history import INTERVAL_MS, RESEARCH_SYMBOLS, sha256
 from .spread_costs import evaluate_costs, load_profile
 
 HEADER = (
@@ -43,7 +43,7 @@ def read_prices(path, market, step):
 
             if (
                 row["market"] != market
-                or row["symbol"] not in SYMBOLS
+                or row["symbol"] not in RESEARCH_SYMBOLS
                 or time < 0
                 or time % step
                 or int(row["available_at_ms"]) != time + step

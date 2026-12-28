@@ -20,6 +20,7 @@ INTERVAL_MS = {
 }
 
 SYMBOLS = ("BTCUSDT", "ETHUSDT", "SOLUSDT")
+RESEARCH_SYMBOLS = SYMBOLS + ("ADAUSDT", "XRPUSDT", "LINKUSDT")
 
 HEADER = [
     "market",
@@ -122,7 +123,7 @@ class Candle:
 
         if (
             self.market not in ("spot", "perpetual")
-            or self.symbol not in SYMBOLS
+            or self.symbol not in RESEARCH_SYMBOLS
         ):
             raise ValueError("unsupported candle identity")
 
@@ -187,6 +188,10 @@ _OFF_GRID = {
     1640318400000: (1640321994362, 1640321996158, 1640322000475),
     1679659200000: (1679661581646, 1679661583061, 1679661586948),
 }
+
+
+class OffGridClose(ValueError):
+    """Unexpected candle close time."""
 
 
 def archive_candles(path: Path, entry: dict, *, quarantine=None):
@@ -269,9 +274,10 @@ def archive_candles(path: Path, entry: dict, *, quarantine=None):
                 if closed != expected:
                     known = _OFF_GRID.get(opened)
                     if (interval != "1h" or entry["market"] != "spot" or not known
-                            or known[("BTCUSDT", "ETHUSDT", "SOLUSDT").index(candle.symbol)] != closed
+                            or candle.symbol not in SYMBOLS
+                            or known[SYMBOLS.index(candle.symbol)] != closed
                             or (quarantine is None and "quarantined" not in entry)):
-                        raise ValueError(f"{path.name} row {line}: open={opened}, "
+                        raise OffGridClose(f"{path.name} row {line}: open={opened}, "
                                          f"close={closed}, expected={expected}")
                     rejected.append(dict(line=line, open_ms=opened, close_ms=closed,
                                          expected_ms=expected))

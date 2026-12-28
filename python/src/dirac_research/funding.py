@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation, localcontext
 from pathlib import Path
 
-from .history import SYMBOLS, month_bounds
+from .history import RESEARCH_SYMBOLS, month_bounds
 
 
 HEADER = [
@@ -53,7 +53,7 @@ class FundingEvent:
 
     def validate(self) -> None:
         if (
-            self.symbol not in SYMBOLS
+            self.symbol not in RESEARCH_SYMBOLS
             or self.funding_time_ms < 0
             or self.interval_hours <= 0
         ):

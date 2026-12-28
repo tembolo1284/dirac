@@ -10,7 +10,7 @@ from zlib import error as CompressionError
 from zipfile import BadZipFile
 
 from .history import (
-    INTERVAL_MS, SYMBOLS, archive_candles, month_bounds, months,
+    INTERVAL_MS, RESEARCH_SYMBOLS, archive_candles, month_bounds, months,
     read_candles, sha256,
 )
 from .history_download import BASE
@@ -83,7 +83,7 @@ def _mark(root, entry, rows, slots, bit, start, step):
 
 def audit(root: Path, symbol: str, interval: str, start: str, end: str) -> dict:
     """Check the existing downloader and normalizer outputs without changing them."""
-    if symbol not in SYMBOLS or interval not in INTERVAL_MS:
+    if symbol not in RESEARCH_SYMBOLS or interval not in INTERVAL_MS:
         raise ValueError("unsupported symbol or interval")
     scope = dict(symbol=symbol, interval=interval, start=start, end=end)
     calendar = months(start, end)
@@ -151,7 +151,7 @@ def audit(root: Path, symbol: str, interval: str, start: str, end: str) -> dict:
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
-    parser.add_argument("--symbol", choices=SYMBOLS, required=True)
+    parser.add_argument("--symbol", choices=RESEARCH_SYMBOLS, required=True)
     parser.add_argument("--interval", choices=INTERVAL_MS, required=True)
     parser.add_argument("--start", required=True)
     parser.add_argument("--end", required=True)

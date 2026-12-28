@@ -12,7 +12,7 @@ from zipfile import BadZipFile
 from .funding import read_funding
 from .funding_marks import enrich_marks
 from .funding_normalize import INTERVAL_TOLERANCE_MS, normalize_funding
-from .history import SYMBOLS, month_bounds, sha256
+from .history import RESEARCH_SYMBOLS, month_bounds, sha256
 from .review_sweep import write_new
 
 
@@ -72,7 +72,7 @@ def coverage(events, begin, end, hours):
 
 def audit(root, symbol, start, end, hours, response=None):
     begin, stop = month_bounds(start)[0], month_bounds(end)[1]
-    if symbol not in SYMBOLS or begin >= stop:
+    if symbol not in RESEARCH_SYMBOLS or begin >= stop:
         raise ValueError("invalid symbol or date range")
     manifest = root / "funding-manifest.json"
     funding = root / "funding.csv"
@@ -127,7 +127,7 @@ def audit(root, symbol, start, end, hours, response=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
-    parser.add_argument("--symbol", choices=SYMBOLS, required=True)
+    parser.add_argument("--symbol", choices=RESEARCH_SYMBOLS, required=True)
     parser.add_argument("--start", required=True)
     parser.add_argument("--end", required=True)
     parser.add_argument("--hours", type=int, required=True)

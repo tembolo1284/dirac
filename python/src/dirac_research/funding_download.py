@@ -6,7 +6,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .history import SYMBOLS, months, sha256
+from .history import RESEARCH_SYMBOLS, months, sha256
 from .history_download import fetch
 
 
@@ -19,7 +19,7 @@ def download_funding(
     selected = months(start, end)
 
     if (
-        symbol not in SYMBOLS
+        symbol not in RESEARCH_SYMBOLS
         or end >= datetime.now(timezone.utc).strftime("%Y-%m")
     ):
         raise ValueError(
@@ -113,7 +113,7 @@ def main() -> None:
 
     parser.add_argument(
         "--symbol",
-        choices=SYMBOLS,
+        choices=RESEARCH_SYMBOLS,
         default="BTCUSDT",
     )
     parser.add_argument("--start", required=True)

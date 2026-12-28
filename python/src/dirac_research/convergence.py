@@ -12,7 +12,7 @@ from zipfile import BadZipFile
 from zlib import error as CompressionError
 
 from .funding_audit import unique
-from .history import INTERVAL_MS, SYMBOLS, month_bounds
+from .history import INTERVAL_MS, RESEARCH_SYMBOLS, month_bounds
 from .multi_asset import premiums, stats
 from .review_sweep import write_new
 
@@ -96,7 +96,7 @@ def scan(values, first_ms, lookback=24, threshold=D(2), horizon=24, phase="resea
 
 def study(markets, start, end, *, split=None, lookback=24, threshold=D(2),
           horizon=24, expected=None):
-    if not markets or set(markets) - set(SYMBOLS):
+    if not markets or set(markets) - set(RESEARCH_SYMBOLS):
         raise ValueError("unsupported market selection")
     first = month_bounds(start)[0] + HOUR
     n = (month_bounds(end)[1] - first) // HOUR + 1

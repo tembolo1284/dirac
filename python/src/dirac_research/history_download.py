@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-from .history import INTERVAL_MS, SYMBOLS, months, sha256
+from .history import INTERVAL_MS, RESEARCH_SYMBOLS, months, sha256
 
 
 BASE = "https://data.binance.vision/data"
@@ -150,7 +150,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--symbol",
-        choices=SYMBOLS,
+        choices=RESEARCH_SYMBOLS,
         default="BTCUSDT",
     )
     parser.add_argument(
