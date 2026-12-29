@@ -1,0 +1,29 @@
+{
+  "entry": {"side": "long", "lots": 100, "limit_ticks": 1000, "created_ms": 1704067200000},
+  "exit": {
+    "schema": "dirac.spot-exit.v1",
+    "reference": "entry_limit",
+    "source": "synchronized_spot_bid",
+    "owner": "dirac",
+    "activation": "first_fill",
+    "priority": ["stop", "trail", "thesis", "time", "target"],
+    "fallback": "freeze_and_reconcile",
+    "siblings": "atomic_cap_only",
+    "stop_ticks": 50,
+    "target_ticks": 100,
+    "take_lots": 10,
+    "trail_ticks": 40,
+    "thesis_bid_ticks": 970,
+    "hold_ms": 7200000,
+    "max_age_ms": 5,
+    "max_gap_ms": 10
+  },
+  "variants": {
+    "partial": {},
+    "fixed": {"take_lots": 0, "trail_ticks": 0},
+    "one_hour": {"stop_ticks": 0, "target_ticks": 0, "take_lots": 0, "trail_ticks": 0,
+                 "thesis_bid_ticks": 0, "hold_ms": 3600000, "max_gap_ms": 0},
+    "four_hours": {"stop_ticks": 0, "target_ticks": 0, "take_lots": 0, "trail_ticks": 0,
+                   "thesis_bid_ticks": 0, "hold_ms": 14400000, "max_gap_ms": 0}
+  }
+}

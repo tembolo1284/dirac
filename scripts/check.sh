@@ -35,6 +35,9 @@ printf '\nComparing basis implementations\n'
 printf '\nComparing carry implementations\n'
 "$PYTHON_BIN" scripts/verify_carry.py
 
+printf '\nComparing synthetic spot exits\n'
+"$PYTHON_BIN" scripts/verify_exits.py
+
 printf '\nRunning cost-bound proposal example\n'
 cargo run --locked --quiet -p dirac-intent --example costed_basis
 

@@ -1,0 +1,134 @@
+# id received_ms kind [arguments] | status open reserved protected signal desired_sale
+# Times are offsets from created_ms. A restart replays the accepted prefix.
+case acceptance partial
+1 0 buy 40                          | ok 40 0 0 none 0
+2 1 cancel_entry                    | ok 40 0 0 none 0
+3 2 entry_done 60                   | ok 40 0 0 none 0
+4 3 linked 1 40                     | ok 40 40 0 none 0
+restart                             | restart 40 40 0 none 0
+5 4 stop 2 40                       | reject 40 40 0 none 0
+6 4 ack 1 40                        | ok 40 40 40 none 0
+7 5 bid 1 5 1100 1                  | ok 40 40 40 target 10
+8 6 take 1 10                       | ok 30 30 0 none 0
+restart                             | restart 30 30 0 none 0
+8 6 take 1 10                       | duplicate 30 30 0 none 0
+8 6 take 1 1                        | reject 30 30 0 none 0
+9 7 stop 2 30                       | reject 30 30 0 none 0
+10 8 clear 1                        | ok 30 0 0 none 0
+11 9 stop 2 30                      | ok 30 30 0 none 0
+12 10 ack 2 30                      | ok 30 30 30 none 0
+13 11 bid 2 11 1160 1               | ok 30 30 30 none 0
+restart                             | restart 30 30 30 none 0
+14 12 bid 3 12 1120 1               | ok 30 30 30 trail 30
+15 13 stopped 2 30                  | ok 0 0 0 none 0
+16 14 clear 2                       | ok 0 0 0 none 0
+restart                             | restart 0 0 0 none 0
+
+case cancel_race partial
+1 0 buy 40                          | ok 40 0 0 none 0
+2 1 stop 1 40                       | ok 40 40 0 none 0
+3 2 ack 1 40                        | ok 40 40 40 none 0
+4 3 cancel_entry                    | ok 40 40 40 none 0
+5 4 buy 7                           | ok 47 40 40 none 0
+6 5 entry_done 60                   | reject 47 40 40 none 0
+7 6 entry_done 53                   | ok 47 40 40 none 0
+8 7 buy 1                           | reject 47 40 40 none 0
+9 8 cancel 1                        | ok 47 40 0 none 0
+10 9 stop 2 47                      | reject 47 40 0 none 0
+11 10 stopped 1 5                   | ok 42 35 0 none 0
+12 11 lost 1                        | ok 42 35 0 none 0
+restart                             | restart 42 35 0 none 0
+13 12 ack 1 0                       | reject 42 35 0 none 0
+14 14 clock                         | ok 42 35 0 none 0
+15 15 clear 1                       | ok 42 0 0 none 0
+16 16 stop 2 43                     | reject 42 0 0 none 0
+17 17 stop 2 42                     | ok 42 42 0 none 0
+18 18 ack 2 42                      | ok 42 42 42 none 0
+19 19 clear 1                       | reject 42 42 42 none 0
+20 20 bid 1 20 950 1                | ok 42 42 42 stop 42
+
+case working_profit fixed
+1 0 buy 100                         | ok 100 0 0 none 0
+2 1 bid 1 1 1100 1                  | ok 100 0 0 target 100
+3 2 profit 1 100                    | ok 100 100 0 target 100
+4 3 ack 1 0                         | ok 100 100 0 target 100
+5 4 stop 2 100                      | reject 100 100 0 target 100
+6 5 take 1 10                       | ok 90 90 0 target 90
+7 6 reconfirm 1 0                   | ok 90 90 0 target 90
+8 7 take 1 90                       | ok 0 0 0 none 0
+9 8 clear 1                         | ok 0 0 0 none 0
+
+case stale_and_thesis partial
+1 0 buy 100                         | ok 100 0 0 none 0
+2 1 linked 1 100                    | ok 100 100 0 none 0
+3 2 lost 1                          | ok 100 100 0 none 0
+restart                             | restart 100 100 0 none 0
+4 3 linked 2 100                    | reject 100 100 0 none 0
+5 4 reconfirm 1 100                 | ok 100 100 100 none 0
+6 8 bid 1 2 1300 1                  | stale 100 100 100 none 0
+7 9 bid 2 9 940 0                   | stale 100 100 100 none 0
+8 10 bid 2 10 950 1                 | reject 100 100 100 none 0
+9 11 bid 3 12 950 1                 | reject 100 100 100 none 0
+10 14 bid 3 9 970 1                 | ok 100 100 100 thesis 100
+11 15 bid 4 15 1200 1               | ok 100 100 100 thesis 100
+12 16 reduce 2 100                  | reject 100 100 100 thesis 100
+13 17 clear 1                       | ok 100 0 0 thesis 100
+14 18 reduce 2 100                  | ok 100 100 0 thesis 100
+15 19 reduced 2 100                 | ok 0 0 0 none 0
+16 20 clear 2                       | ok 0 0 0 none 0
+
+case hold1 one_hour
+1 12 buy 100                        | ok 100 0 0 none 0
+2 3600011 bid 1 3600011 900 1       | ok 100 0 0 none 0
+3 3600012 clock                     | ok 100 0 0 time 100
+4 3600013 reduce 1 100              | ok 100 100 0 time 100
+5 3600014 reduced 1 100             | ok 0 0 0 none 0
+6 3600015 clear 1                   | ok 0 0 0 none 0
+
+case hold4 four_hours
+1 12 buy 100                        | ok 100 0 0 none 0
+2 14400011 clock                    | ok 100 0 0 none 0
+3 14400012 bid 1 14400000 1200 1    | stale 100 0 0 time 100
+
+case deadline_priority partial
+1 0 buy 100                         | ok 100 0 0 none 0
+2 7200000 bid 1 7200000 1100 1      | ok 100 0 0 time 100
+3 7200001 bid 2 7200001 910 1       | ok 100 0 0 time 100
+
+case high_then_low partial
+1 0 buy 100                         | ok 100 0 0 none 0
+2 1 linked 1 100                    | ok 100 100 0 none 0
+3 2 ack 1 100                       | ok 100 100 100 none 0
+4 3 bid 1 3 1100 1                  | ok 100 100 100 target 10
+5 4 take 1 4                        | ok 96 96 0 target 6
+6 5 reconfirm 1 96                  | ok 96 96 96 target 6
+7 6 take 1 7                        | reject 96 96 96 target 6
+8 7 take 1 6                        | ok 90 90 0 none 0
+9 8 reconfirm 1 90                  | ok 90 90 90 none 0
+10 9 bid 2 9 950 1                  | ok 90 90 90 stop 90
+
+case low_then_high partial
+1 0 buy 100                         | ok 100 0 0 none 0
+2 1 linked 1 100                    | ok 100 100 0 none 0
+3 2 ack 1 100                       | ok 100 100 100 none 0
+4 3 bid 1 3 950 1                   | ok 100 100 100 stop 100
+5 4 stopped 1 100                   | ok 0 0 0 none 0
+6 5 clear 1                         | ok 0 0 0 none 0
+7 9 bid 2 9 1100 1                  | ok 0 0 0 none 0
+
+case sibling_loss fixed
+1 0 buy 100                         | ok 100 0 0 none 0
+2 1 unlinked 1 100                  | reject 100 0 0 none 0
+3 2 linked 1 100                    | ok 100 100 0 none 0
+4 3 ack 1 101                       | reject 100 100 0 none 0
+5 4 ack 1 100                       | ok 100 100 100 none 0
+6 5 bid 1 5 1100 1                  | ok 100 100 100 target 100
+7 6 take 1 10                       | ok 90 90 0 target 90
+8 7 reconfirm 1 0                   | ok 90 90 0 target 90
+9 8 cancel 1                        | ok 90 90 0 target 90
+10 9 take 1 60                      | ok 30 30 0 target 30
+11 10 reconfirm 1 20                | ok 30 30 20 target 30
+12 16 clock                         | ok 30 30 20 target 30
+restart                             | restart 30 30 20 target 30
+13 17 take 1 30                     | ok 0 0 0 none 0
+14 18 clear 1                       | ok 0 0 0 none 0

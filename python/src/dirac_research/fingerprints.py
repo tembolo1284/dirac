@@ -7,6 +7,8 @@ from datetime import date
 from decimal import Decimal
 from hashlib import sha256
 
+from . import exit_policy
+
 SCHEMA = "dirac.experiment.v1"
 
 
@@ -50,6 +52,8 @@ def validate(p):
             raise ValueError(f"Expected nonempty {key} object")
     if any(type(x) not in (float, int) for x in p["costs_bps"].values()):
         raise ValueError("Costs must be numeric")
+    if p["method"] == exit_policy.METHOD or str(p["exit"].get("schema", "")).startswith("dirac.spot-exit."):
+        exit_policy.validate_spec(p)
 
 
 def identity(strategy, revision, raw):
@@ -63,19 +67,31 @@ def identity(strategy, revision, raw):
     return {"design": design, "fingerprint": exact, "scope": scope[0]}
 
 
+def _exit_family(raw):
+    params = json.loads(raw, parse_float=number)
+    if params.get("schema") == SCHEMA and params.get("method") == exit_policy.METHOD:
+        return encode({k: v for k, v in params.items() if k != "exit"})
+    return None
+
+
 def compare(db, strategy, revision, raw):
     if not re.fullmatch(r"[0-9a-f]{40}([0-9a-f]{24})?", revision):
         raise ValueError("Need full Git ID")
     target = identity(strategy, revision, raw)
-    exact, related = [], []
+    family = _exit_family(raw)
+    exact, related, variants = [], [], []
     for row in db.execute("SELECT * FROM latest ORDER BY seq DESC"):
         prev = identity(row["strategy"], row["revision"], row["params"])
         if target["design"] != prev["design"]:
+            if family is not None and family == _exit_family(row["params"]):
+                variants.append({k: row[k] for k in ("id", "strategy", "revision", "state")})
             continue
         group = exact if target["fingerprint"] == prev["fingerprint"] else related
         group.append({k: row[k] for k in ("id", "strategy", "revision", "state", "reason",
                                           "note", "review", "condition")})
     status = "DUPLICATE" if exact else "CHANGED_REVISION" if related else "NEW"
+    if family is not None:
+        target["other_exits"] = variants
     return {**target, "status": status, "exact": exact, "other_revisions": related}
 
 

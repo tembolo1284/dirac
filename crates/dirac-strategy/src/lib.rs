@@ -2,6 +2,8 @@
 //!
 //! Each instance processes one instrument in sequence order.
 
+pub mod exit;
+
 use std::error::Error;
 use std::fmt;
 
