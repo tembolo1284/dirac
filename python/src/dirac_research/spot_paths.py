@@ -41,7 +41,7 @@ def normalize(bars):
     return full + [(ticks(bars[-1].open),)]
 
 
-def simulate(start, bars, args, path, *, steps=1):
+def simulate(start, bars, args, path, *, steps=1, observe=None):
     """A specified order returns its full diagnostics. None explores unique fills."""
     p = policy(args)
     plan = SpotPlan(LOTS, BASE, start, p)
@@ -139,8 +139,12 @@ def simulate(start, bars, args, path, *, steps=1):
                     mae=D(BASE-bottom)/UNIT, draw=D(draw)/(LOTS*UNIT),
                     gap=int(any(f[-1] for f in fills)))
 
-    def record():
+    def record(order=None):
         row = finish()
+        if observe is not None:
+            # Draw depends on the order inside previously merged bars.
+            observe(index, order, D(peak)/(LOTS*UNIT),
+                    {k: v for k, v in row.items() if k not in ("draw", "path")})
         outcomes[row["fills"]] = {k: row[k] for k in ("gross", "net1", "net2", "net5")}
 
     outcomes, uncertain = {}, set()
@@ -170,12 +174,13 @@ def simulate(start, bars, args, path, *, steps=1):
             elif fills != first:
                 uncertain.add(index)
             if not s.position:
-                record()
+                record(order)
                 continue
             # Identifiers may differ. Only merge equal economic and order states.
             if live is not None:
                 require(replace(s, seq=0, decision=0) == replace(live[0], seq=0, decision=0)
-                        and fills == live[-1] and cash == live[2], "divergent live paths")
+                        and fills == live[-1] and cash == live[2]
+                        and (observe is None or (peak, bottom) == (live[3], live[5])), "divergent live paths")
             live = s, step, cash, peak, draw, bottom, fills
         if live is None:
             break
