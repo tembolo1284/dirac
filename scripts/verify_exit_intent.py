@@ -15,7 +15,7 @@ def digest(*parts):
     return sha256(fp.encode([FORMAT, *parts]).encode()).hexdigest()
 
 
-def expected():
+def expected(case="acceptance"):
     c = strict_json(root/"fixtures/exit10a.json")
 
     plans = {
@@ -52,7 +52,7 @@ def expected():
     history.extend(
         (int(x[3]), x[4], State(*x[6:-3]))
         for x in rows
-        if x[0] == "acceptance" and x[5] == "ok"
+        if x[0] == case and x[5] in ("ok", "stale")
     )
 
     decision = None

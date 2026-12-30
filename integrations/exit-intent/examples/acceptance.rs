@@ -83,6 +83,39 @@ fn events() -> [Event; 14] {
 }
 
 fn main() {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+
+    if !args.is_empty() {
+        let [flag, dir, pin, rest @ ..] = args.as_slice() else {
+            panic!("journal arguments")
+        };
+
+        assert_eq!(flag, "--journal");
+
+        let j = dirac_paper_exit::journal::Journal {
+            dir: std::path::Path::new(dir),
+            scope: SCOPE,
+            plan: PLAN,
+            profile: Profile::SyntheticLinked,
+        };
+
+        let result = match (pin.as_str(), rest) {
+            ("init", []) => j.create(),
+            (_, []) => j.step(pin, None),
+            (_, [cmd]) => j.step(pin, Some(cmd)),
+            _ => panic!("journal arguments"),
+        };
+
+        match result {
+            Ok(s) => println!("{} {}\n{}", s.status, s.tip, s.document),
+            Err(e) => {
+                eprintln!("{e}");
+                std::process::exit(2);
+            }
+        }
+
+        return;
+    }
     let mut r = review();
     println!("{}", r.document());
 

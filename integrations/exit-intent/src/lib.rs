@@ -240,3 +240,5 @@ impl Review {
         Ok(())
     }
 }
+
+pub mod journal;
