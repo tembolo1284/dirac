@@ -1,4 +1,5 @@
 """Explore ordered hourly spot trade paths using 10A decisions. No venue adapter."""
+from dataclasses import replace
 from decimal import Decimal as D, ROUND_HALF_EVEN
 from itertools import product
 
@@ -9,7 +10,7 @@ from .walk_forward import HOUR
 UNIT = 10_000
 BASE = 10_000 * UNIT
 LOTS = 100
-# Hours, stop bp, target bp, partial lots (0 = full), trail bp, floor distance bp, target capacity/bar
+# Hours, stop bp, target bp, partial lots (0 = full), trail bp, floor distance bp, target capacity/hour
 RULES = {
     "1h": (1, 0, 0, 0, 0, 0, 100),
     "4h": (4, 0, 0, 0, 0, 0, 100),
@@ -40,11 +41,17 @@ def normalize(bars):
     return full + [(ticks(bars[-1].open),)]
 
 
-def simulate(start, bars, args, path):
+def simulate(start, bars, args, path, *, steps=1):
+    """A specified order returns its full diagnostics. None explores unique fills."""
     p = policy(args)
     plan = SpotPlan(LOTS, BASE, start, p)
-    require(len(path)*HOUR == p.hold_ms and set(path) <= {"H", "L"}
-            and bars[0][0] == BASE, "invalid path")
+    require(type(steps) is int and steps in (1, 60), "invalid frequency")
+    count = args[0]*steps
+    require(bars and bars[0][0] == BASE, "invalid path")
+    if path is None:
+        require(len(bars) > count, "missing deadline")
+    else:
+        require(len(path) == count and set(path) <= {"H", "L"}, "invalid path")
     s = State(now=start)
     step = cash = peak = draw = 0
     bottom = BASE
@@ -69,7 +76,7 @@ def simulate(start, bars, args, path):
 
     def available():
         return (p.target_ticks and (not p.take_lots or s.taken < p.take_lots)
-                and (not fills or fills[-1][0] != hour))
+                and (not fills or fills[-1][0]//steps != index//steps))
 
     target = BASE+p.target_ticks
 
@@ -96,9 +103,9 @@ def simulate(start, bars, args, path):
                 send("clear", s.generation)
             send("reduce", s.generation+1, n)
             send("reduced", s.generation, n)
-        prior = bars[hour-1][3] if hour else BASE
+        prior = bars[index-1][3] if index else BASE
         gap = opening and (prior <= target < x if why == "target" else why != "time" and x < level <= prior)
-        fills.append((hour, why, n, x, int(gap)))
+        fills.append((index, why, n, x, int(gap)))
         cash += n*x
         if s.position:
             send("reconfirm", s.generation, s.position)
@@ -108,15 +115,9 @@ def simulate(start, bars, args, path):
         else:
             send("clear", s.generation)
 
-    for hour in range(len(path)+1):
-        now = start+hour*HOUR
-        op = bars[hour][0]
-        visit(op, True)
-        if not s.position:
-            break
-        require(hour < len(path), "missed deadline")
-        _, high, low, close = bars[hour]
-        a, b = (high, low) if path[hour] == "H" else (low, high)
+    def traverse(order):
+        _, high, low, close = bars[index]
+        a, b = (high, low) if order == "H" else (low, high)
         for x in (a, b, close):
             if x <= barrier():
                 visit(barrier())
@@ -128,15 +129,59 @@ def simulate(start, bars, args, path):
                 visit(x)
             if not s.position:
                 break
+
+    def finish():
+        require(s.position == s.reserved == 0 and s.phase == "none" and s.sold == LOTS, "not flat")
+        gross = D(cash-LOTS*BASE)/(LOTS*UNIT)
+        turn = 2+gross/10000
+        return dict(path=path, fills=tuple(fills), gross=gross, net1=gross-turn,
+                    net2=gross-2*turn, net5=gross-5*turn, mfe=D(s.high-BASE)/UNIT,
+                    mae=D(BASE-bottom)/UNIT, draw=D(draw)/(LOTS*UNIT),
+                    gap=int(any(f[-1] for f in fills)))
+
+    def record():
+        row = finish()
+        outcomes[row["fills"]] = {k: row[k] for k in ("gross", "net1", "net2", "net5")}
+
+    outcomes, uncertain = {}, set()
+    for index in range(count+1):
+        now = start+index*(HOUR//steps)
+        visit(bars[index][0], True)
         if not s.position:
+            if path is not None:
+                return finish()
+            record()
             break
-    require(s.position == s.reserved == 0 and s.phase == "none" and s.sold == LOTS, "not flat")
-    gross = D(cash-LOTS*BASE)/(LOTS*UNIT)
-    turn = 2+gross/10000
-    return dict(path=path, fills=tuple(fills), gross=gross, net1=gross-turn,
-                net2=gross-2*turn, net5=gross-5*turn, mfe=D(s.high-BASE)/UNIT,
-                mae=D(BASE-bottom)/UNIT, draw=D(draw)/(LOTS*UNIT),
-                gap=int(any(f[-1] for f in fills)))
+        require(index < count, "missed deadline")
+        if path is not None:
+            traverse(path[index])
+            if not s.position:
+                return finish()
+            continue
+
+        before = s, step, cash, peak, draw, bottom, fills
+        live = None
+        for order in "HL":
+            s, step, cash, peak, draw, bottom, fills = before
+            s, fills = replace(s), fills.copy()
+            traverse(order)
+            if order == "H":
+                first = fills
+            elif fills != first:
+                uncertain.add(index)
+            if not s.position:
+                record()
+                continue
+            # Identifiers may differ. Only merge equal economic and order states.
+            if live is not None:
+                require(replace(s, seq=0, decision=0) == replace(live[0], seq=0, decision=0)
+                        and fills == live[-1] and cash == live[2], "divergent live paths")
+            live = s, step, cash, peak, draw, bottom, fills
+        if live is None:
+            break
+        s, step, cash, peak, draw, bottom, fills = live
+    require(outcomes and bool(uncertain) == (len(outcomes) > 1), "path coverage")
+    return outcomes, uncertain
 
 
 def scenarios(start, bars, args):
