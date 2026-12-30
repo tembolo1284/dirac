@@ -27,7 +27,7 @@ def reconcile(hour, candles):
     require(actual == expected, f"OHLC mismatch {key} {actual} vs {expected}")
 
 
-def obtain(cache, name, url, online):
+def obtain(cache, name, url, online, *, limit=64*1024**2):
     folder = cache/name[:-4]
     if not folder.exists():
         require(online, f"missing offline archive {name}")
@@ -38,7 +38,7 @@ def obtain(cache, name, url, online):
                     pair.mkdir()
                     sleep(0.15)
                     fetch(url+".CHECKSUM", pair/(name+".CHECKSUM"), 16384)
-                    fetch(url, pair/name, 64*1024**2)
+                    fetch(url, pair/name, limit)
                     verify(pair, name)
                     pair.rename(folder)
                 break

@@ -41,7 +41,7 @@ def normalize(bars):
     return full + [(ticks(bars[-1].open),)]
 
 
-def simulate(start, bars, args, path, *, steps=1, observe=None):
+def simulate(start, bars, args, path, *, steps=1, observe=None, tape=None, discrete=False):
     """A specified order returns its full diagnostics. None explores unique fills."""
     p = policy(args)
     plan = SpotPlan(LOTS, BASE, start, p)
@@ -52,6 +52,15 @@ def simulate(start, bars, args, path, *, steps=1, observe=None):
         require(len(bars) > count, "missing deadline")
     else:
         require(len(path) == count and set(path) <= {"H", "L"}, "invalid path")
+    if tape is not None:
+        require(steps == 60 and path is None, "minute exploration required")
+        for i, xs in tape.items():
+            require(type(i) is int and 0 <= i < count and xs
+                    and all(type(v) is int and v > 0 for v in xs)
+                    and (xs[0], max(xs), min(xs), xs[-1]) == bars[i], "trade path mismatch")
+    else:
+        require(not discrete, "missing tape")
+        tape = {}
     s = State(now=start)
     step = cash = peak = draw = 0
     bottom = BASE
@@ -118,9 +127,10 @@ def simulate(start, bars, args, path, *, steps=1, observe=None):
     def traverse(order):
         _, high, low, close = bars[index]
         a, b = (high, low) if order == "H" else (low, high)
-        for x in (a, b, close):
+        prices = tape[index][1:] if order is None else (a, b, close)
+        for x in prices:
             if x <= barrier():
-                visit(barrier())
+                visit(x if order is None and discrete else barrier())
             elif available() and x >= target:
                 visit(target)
                 if s.position and x > target:
@@ -157,6 +167,12 @@ def simulate(start, bars, args, path, *, steps=1, observe=None):
             record()
             break
         require(index < count, "missed deadline")
+        if index in tape:
+            traverse(None)
+            if not s.position:
+                record()
+                break
+            continue
         if path is not None:
             traverse(path[index])
             if not s.position:
