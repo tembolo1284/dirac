@@ -1,0 +1,99 @@
+{
+  "schema": "dirac.coinbase-plan.v2",
+  "template": {
+    "costs_bps": {
+      "adverse_per_fill": 5,
+      "fee_per_fill": 50
+    },
+    "end_exclusive": "2025-12-29",
+    "entry": {
+      "max_positions": 1,
+      "price": "open[t+1h]",
+      "side": "long",
+      "signal": "Monday 00:00 UTC t. Close[t-1h] < close[t-169h]",
+      "weight": "equal reference USD per event"
+    },
+    "exit": {
+      "fraction_bps": 10000,
+      "policy": {
+        "activation": "first_fill",
+        "fallback": "freeze_and_reconcile",
+        "hold_ms": 259200000,
+        "max_age_ms": 1,
+        "max_gap_ms": 0,
+        "owner": "dirac",
+        "priority": [
+          "stop",
+          "trail",
+          "thesis",
+          "time",
+          "target"
+        ],
+        "reference": "entry_limit",
+        "schema": "dirac.spot-exit.v1",
+        "siblings": "atomic_cap_only",
+        "source": "synchronized_spot_bid",
+        "stop_ticks": 0,
+        "take_lots": 0,
+        "target_ticks": 0,
+        "thesis_bid_ticks": 0,
+        "trail_ticks": 0
+      },
+      "price": "open[t+73h]"
+    },
+    "legs": [
+      "BTC-USD:spot"
+    ],
+    "lookback_hours": 168,
+    "method": "coinbase-weekly-reversal-v2",
+    "settings": {
+      "calendar": "UTC Monday signal times in [start,end_exclusive). Include warmup.",
+      "control": "Same hypothetical return on all other Mondays, including ties",
+      "coverage": "All four bars per slot, unique and valid. No imputation",
+      "decision_version": 2,
+      "diagnostic_only_floors_bp": [
+        20,
+        0
+      ],
+      "execution_authorized": false,
+      "fields": [
+        "close",
+        "close",
+        "open",
+        "open"
+      ],
+      "history": "260 weeks exploratory. PROMISING permits prospective observation only",
+      "history_slots": 260,
+      "hour_offsets": [
+        -169,
+        -1,
+        1,
+        73
+      ],
+      "inference": "Resample complete weekly rows jointly in circular 4-week blocks, truncate to n",
+      "insufficient": "INCONCLUSIVE if bad coverage, either group below 30 or undefined bootstrap",
+      "interval": "Each metric uses 2*point minus ranks 9750 and 250 of 9999, one-based",
+      "metrics": [
+        "mean active net bps",
+        "active mean minus control mean net bps"
+      ],
+      "model": "Open proxies full fill. Deadline only. No quote triggers, hedge, leverage or carry",
+      "net_bps": "10000*(exit_open/entry_open*0.9995*0.995-1.0005*1.005)",
+      "otherwise": "INCONCLUSIVE. No promotion, extension or retuning",
+      "parent_plan_sha256": "f23e66b586737afe49ea51e3fd32fc001ce3d2e1a67e46eb028b85e3babe36a8",
+      "primary_floors_bp": [
+        0,
+        0
+      ],
+      "promising": "Both estimates and their lower bounds strictly above their floors",
+      "prospective": "104 Mondays from first t with t-169h strictly after publication of a promising historical result. Evaluate once",
+      "rejected": "Either estimate and its upper bound strictly below its floor",
+      "rng": "dirac_research.robustness.plan(4,9999,folds=[(0,n)]), seed 90425",
+      "rounding": "Exact rational net bp rounded once to micro-bp, ties to even",
+      "source": "Coinbase Exchange BTC-USD 3600s candles indexed by UTC start",
+      "success": "Prospective pass permits paper review only. Any rule change needs fresh data"
+    },
+    "split": null,
+    "start": "2021-01-04"
+  }
+}
