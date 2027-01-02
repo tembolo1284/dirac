@@ -1,0 +1,19 @@
+{
+  "schema": "dirac.synthetic-fees.v1",
+  "synthetic_only": true,
+  "columns": ["order", "fill", "gross", "commission", "role", "currency"],
+  "rows": [
+    [1, 1, 10000000, 50000, "MAKER", null],
+    [2, 2, 20000000, 100000, "MAKER", null],
+    [3, 3, 1000000, 5000, "MAKER", null],
+    [3, 4, 1000000, 5000, "MAKER", null],
+    [3, 5, 1000000, 5000, "MAKER", null],
+    [3, 6, 1000000, 5000, "MAKER", null],
+    [3, 7, 1000000, 5000, "MAKER", null],
+    [3, 8, 1000000, 5000, "MAKER", null],
+    [3, 9, 1000000, 5000, "MAKER", null],
+    [3, 10, 1000000, 5000, "MAKER", null],
+    [3, 11, 1000000, 5000, "MAKER", null],
+    [3, 12, 1000000, 5000, "MAKER", null]
+  ]
+}
